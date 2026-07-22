@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estratégia Threads — Authus | 30 dias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark: #050a05;
+      --dark-card: #0c140c;
+      --dark-card-border: rgba(16, 185, 129, 0.12);
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.25);
+      --green-bright: #00e676;
+      --gold: #c5a55a;
+      --gold-dim: rgba(197, 165, 90, 0.3);
+      --text: #e8ede8;
+      --text-dim: #8a9a8a;
+      --font-display: 'Raleway', sans-serif;
+      --font-body: 'Inter', sans-serif;
+
+      --level-1: #6b7280;
+      --level-1-bg: rgba(107, 114, 128, 0.12);
+      --level-2: #f59e0b;
+      --level-2-bg: rgba(245, 158, 11, 0.12);
+      --level-3: #3b82f6;
+      --level-3-bg: rgba(59, 130, 246, 0.12);
+      --level-4: #10b981;
+      --level-4-bg: rgba(16, 185, 129, 0.12);
+      --level-5: #c5a55a;
+      --level-5-bg: rgba(197, 165, 90, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--dark);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 4vw, 2rem);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ======= HEADER ======= */
+    .header {
+      padding: clamp(3rem, 8vh, 6rem) 0 clamp(2rem, 4vh, 3rem);
+      text-align: center;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+    }
+
+    .header-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+
+    .header-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-title em {
+      font-style: normal;
+      color: var(--green);
+    }
+
+    .header-sub {
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .header-handle {
+      font-size: 0.85rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .header-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      padding: 0.6rem 1.25rem;
+      background: var(--dark-card);
+      border: 1px solid var(--green);
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green);
+      box-shadow: 0 0 20px var(--green-glow);
+    }
+
+    .header-counter span {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    /* ======= SECTIONS ======= */
+    .section {
+      padding: clamp(2.5rem, 6vh, 4rem) 0;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--dark-card-border), transparent);
+      margin: 0;
+    }
+
+    /* ======= OVERVIEW ======= */
+    .premise {
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      color: var(--text-dim);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+      max-width: 700px;
+    }
+
+    .premise strong {
+      color: var(--text);
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .level-card {
+      background: var(--dark-card);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      border: 1px solid var(--dark-card-border);
+    }
+
+    .level-card[data-level="1"] { border-top: 3px solid var(--level-1); }
+    .level-card[data-level="2"] { border-top: 3px solid var(--level-2); }
+    .level-card[data-level="3"] { border-top: 3px solid var(--level-3); }
+    .level-card[data-level="4"] { border-top: 3px solid var(--level-4); }
+    .level-card[data-level="5"] { border-top: 3px solid var(--level-5); }
+
+    .level-card-number {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .level-card[data-level="1"] .level-card-number { color: var(--level-1); }
+    .level-card[data-level="2"] .level-card-number { color: var(--level-2); }
+    .level-card[data-level="3"] .level-card-number { color: var(--level-3); }
+    .level-card[data-level="4"] .level-card-number { color: var(--level-4); }
+    .level-card[data-level="5"] .level-card-number { color: var(--level-5); }
+
+    .level-card-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .level-card-count {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .level-card-pct {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .level-card-focus {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+      line-height: 1.4;
+    }
+
+    .schedule-box {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-card-border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .schedule-box h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 0.75rem;
+    }
+
+    .schedule-box p {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 0.35rem;
+    }
+
+    /* ======= WEEK NAV ======= */
+    .week-nav {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding: 0.5rem 0 1rem;
+      margin-bottom: 1rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .week-nav::-webkit-scrollbar { display: none; }
+
+    .week-nav-btn {
+      flex-shrink: 0;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-card-border);
+      color: var(--text-dim);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    .week-nav-btn:hover,
+    .week-nav-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* ======= WEEK HEADING ======= */
+    .week-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      font-weight: 700;
+      margin: 2rem 0 0.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--dark-card-border);
+      color: var(--text);
+    }
+
+    .week-heading:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .week-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ======= POST CARDS ======= */
+    .post-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-card-border);
+      border-radius: 14px;
+      padding: clamp(1.25rem, 3vw, 1.75rem);
+      margin-bottom: 1rem;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .post-card:hover {
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .post-card[data-level="1"] { border-left: 3px solid var(--level-1); }
+    .post-card[data-level="2"] { border-left: 3px solid var(--level-2); }
+    .post-card[data-level="3"] { border-left: 3px solid var(--level-3); }
+    .post-card[data-level="4"] { border-left: 3px solid var(--level-4); }
+    .post-card[data-level="5"] { border-left: 3px solid var(--level-5); }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .post-day {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .post-shift {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      padding: 0.2rem 0.5rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: 4px;
+    }
+
+    .post-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .post-badge[data-level="1"] { background: var(--level-1-bg); color: var(--level-1); }
+    .post-badge[data-level="2"] { background: var(--level-2-bg); color: var(--level-2); }
+    .post-badge[data-level="3"] { background: var(--level-3-bg); color: var(--level-3); }
+    .post-badge[data-level="4"] { background: var(--level-4-bg); color: var(--level-4); }
+    .post-badge[data-level="5"] { background: var(--level-5-bg); color: var(--level-5); }
+
+    .post-text {
+      font-size: clamp(0.9rem, 2vw, 0.95rem);
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-line;
+      margin-bottom: 1rem;
+    }
+
+    .post-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: transparent;
+      border: 1px solid var(--dark-card-border);
+      color: var(--text-dim);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .post-copy-btn:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .post-copy-btn.copied {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--dark);
+    }
+
+    .post-copy-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* ======= TOM GUIDE ======= */
+    .tom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 600px) {
+      .tom-grid { grid-template-columns: 1fr; }
+    }
+
+    .tom-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-card-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .tom-card h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .tom-card--do h4 { color: var(--green); }
+    .tom-card--avoid h4 { color: #ef4444; }
+
+    .tom-card ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .tom-card ul li {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      padding: 0.3rem 0;
+      padding-left: 1rem;
+      position: relative;
+    }
+
+    .tom-card--do ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.65rem;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .tom-card--avoid ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.65rem;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .vocab-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+      font-size: 0.85rem;
+    }
+
+    .vocab-table th {
+      text-align: left;
+      padding: 0.6rem 1rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--dark-card-border);
+    }
+
+    .vocab-table th:first-child { color: var(--green); }
+    .vocab-table th:last-child { color: #ef4444; }
+
+    .vocab-table td {
+      padding: 0.5rem 1rem;
+      color: var(--text-dim);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .tom-level-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .tom-level-table th {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--green);
+      border-bottom: 1px solid var(--dark-card-border);
+    }
+
+    .tom-level-table td {
+      padding: 0.5rem 0.75rem;
+      color: var(--text-dim);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      vertical-align: top;
+    }
+
+    .tom-level-table td:first-child {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tom-level-table td:last-child {
+      font-style: italic;
+      font-size: 0.8rem;
+    }
+
+    /* ======= METRICS ======= */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-card-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .metric-card h4 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+
+    .metric-card table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .metric-card th {
+      text-align: left;
+      padding: 0.4rem 0;
+      color: var(--text-dim);
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .metric-card td {
+      padding: 0.35rem 0;
+      color: var(--text-dim);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      line-height: 1.4;
+    }
+
+    .metric-card td:last-child {
+      color: var(--green);
+      font-weight: 500;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .metric-signal {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .metric-signal strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .month-metrics {
+      background: var(--dark-card);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 0 30px var(--green-glow);
+    }
+
+    .month-metrics h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green);
+      margin-bottom: 1rem;
+    }
+
+    .month-metrics table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .month-metrics th {
+      text-align: left;
+      padding: 0.5rem 0;
+      color: var(--text-dim);
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .month-metrics td {
+      padding: 0.4rem 0;
+      color: var(--text-dim);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .month-metrics td:nth-child(2) {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .adjustments-box {
+      background: var(--dark-card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .adjustments-box h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .adjustments-box ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .adjustments-box ul li {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      padding: 0.4rem 0;
+      padding-left: 1rem;
+      position: relative;
+    }
+
+    .adjustments-box ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.7rem;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* ======= FOOTER ======= */
+    .footer {
+      padding: 2rem 0;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-top: 2rem;
+    }
+
+    .footer p {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* ======= TOAST ======= */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--green);
+      color: var(--dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ======= BACK TO TOP ======= */
+    .back-top {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 40px;
+      height: 40px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-card-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s, border-color 0.2s;
+    }
+
+    .back-top.visible { opacity: 1; }
+    .back-top:hover { border-color: var(--green); }
+
+    .back-top svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-dim);
+      fill: none;
+      stroke-width: 2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Texto copiado</div>
+
+  <!-- Back to top -->
+  <button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+
+  <!-- ====== HEADER ====== -->
+  <header class="header">
+    <div class="container">
+      <p class="header-eyebrow">Estratégia de conteúdo</p>
+      <h1 class="header-title">Estratégia <em>Threads</em> — Authus</h1>
+      <p class="header-sub">30 dias | 60 posts | Funil de consciência</p>
+      <p class="header-handle">@biancafigueiredosm</p>
+      <div class="header-counter">
+        <span>60</span> posts prontos para publicar
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====== VISAO GERAL ====== -->
+    <section class="section" id="visao-geral">
+      <div class="container">
+        <p class="section-label">Visão geral</p>
+        <h2 class="section-title">Funil de consciência em 30 dias</h2>
+
+        <p class="premise">Esta estratégia usa o modelo de níveis de consciência (Eugene Schwartz) adaptado para Threads. O perfil pessoal da Bianca funciona como canal de entrada: ela fala sobre posicionamento, rotina profissional e observações sobre o mercado jurídico — e, ao longo de 30 dias, conduz advogados de "nem sei que tenho um problema" até "quero testar isso".</p>
+
+        <p class="premise"><strong>Premissa central:</strong> advogado não compra IA. Advogado compra tempo de volta e segurança na peça. O conteúdo nunca vende tecnologia — vende o resultado que a tecnologia entrega.</p>
+
+        <div class="levels-grid">
+          <div class="level-card" data-level="1">
+            <p class="level-card-number">1</p>
+            <p class="level-card-label">Inconsciente</p>
+            <p class="level-card-count">24 posts</p>
+            <p class="level-card-pct">40%</p>
+            <p class="level-card-focus">Dores do dia a dia, sem citar IA</p>
+          </div>
+          <div class="level-card" data-level="2">
+            <p class="level-card-number">2</p>
+            <p class="level-card-label">Problema</p>
+            <p class="level-card-count">15 posts</p>
+            <p class="level-card-pct">25%</p>
+            <p class="level-card-focus">Custo real do tempo perdido</p>
+          </div>
+          <div class="level-card" data-level="3">
+            <p class="level-card-number">3</p>
+            <p class="level-card-label">Solução</p>
+            <p class="level-card-count">12 posts</p>
+            <p class="level-card-pct">20%</p>
+            <p class="level-card-focus">O que IA jurídica faz de concreto</p>
+          </div>
+          <div class="level-card" data-level="4">
+            <p class="level-card-number">4</p>
+            <p class="level-card-label">Produto</p>
+            <p class="level-card-count">6 posts</p>
+            <p class="level-card-pct">10%</p>
+            <p class="level-card-focus">Authus, como funciona, provas</p>
+          </div>
+          <div class="level-card" data-level="5">
+            <p class="level-card-number">5</p>
+            <p class="level-card-label">Mais consciente</p>
+            <p class="level-card-count">3 posts</p>
+            <p class="level-card-pct">5%</p>
+            <p class="level-card-focus">CTA direto, convite</p>
+          </div>
+        </div>
+
+        <div class="schedule-box">
+          <h4>Mecânica de publicação</h4>
+          <p>2 posts por dia (manhã e noite)</p>
+          <p>Manhã: 7h30-8h30 — advogado checando celular antes do expediente</p>
+          <p>Noite: 20h-21h — advogado descomprimindo depois do dia</p>
+          <p style="margin-top:0.5rem;">Posts da manhã tendem a ser mais reflexivos; posts da noite, mais diretos ou provocativos.</p>
+        </div>
+
+        <div class="schedule-box">
+          <h4>Lógica de progressão</h4>
+          <p>Semana 1: quase tudo nível 1. Construir identificação.</p>
+          <p>Semana 2: mistura de nível 1 e 2. Começar a nomear o problema.</p>
+          <p>Semana 3: mistura de nível 2 e 3. Apresentar a categoria de solução.</p>
+          <p>Semana 4: níveis 3, 4 e 5. Mostrar o produto e convidar.</p>
+        </div>
+
+        <div class="schedule-box">
+          <h4>Objetivo</h4>
+          <p>O perfil da Bianca já tem advogados na audiência (ela trabalhou em agência de marketing jurídico). O objetivo não é viralizar, é fazer 30-50 advogados clicarem na landing page em 30 dias. Conversão esperada: 3-5 reuniões agendadas.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ====== CALENDARIO ====== -->
+    <section class="section" id="calendário">
+      <div class="container">
+        <p class="section-label">Calendário de 30 dias</p>
+        <h2 class="section-title">60 posts prontos para copiar e publicar</h2>
+
+        <nav class="week-nav">
+          <button class="week-nav-btn active" onclick="scrollToWeek('semana1')">Semana 1</button>
+          <button class="week-nav-btn" onclick="scrollToWeek('semana2')">Semana 2</button>
+          <button class="week-nav-btn" onclick="scrollToWeek('semana3')">Semana 3</button>
+          <button class="week-nav-btn" onclick="scrollToWeek('semana4')">Semana 4</button>
+          <button class="week-nav-btn" onclick="scrollToWeek('diasfinais')">Dias finais</button>
+        </nav>
+
+        <!-- SEMANA 1 -->
+        <h3 class="week-heading" id="semana1">Semana 1 — Identificação</h3>
+        <p class="week-subtitle">Dias 1-7 | Quase tudo nível 1. Construir identificação.</p>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 1 (segunda)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Eu trabalhei com advogados por anos e uma coisa que me marcou foi isso: a maioria não reclama de perder caso. Reclama de não ter tempo. Tempo pra estudar a tese com calma. Tempo pra responder o cliente no mesmo dia. Tempo pra pensar na estratégia antes de escrever. A queixa é sempre sobre tempo.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 1 (segunda)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Tem uma diferença enorme entre o advogado que escolhe os casos dele e o que aceita tudo que aparece porque precisa cobrir as contas do escritório. O segundo trabalha o dobro e ganha menos. E o problema quase nunca é falta de competência. É falta de estrutura pra trabalhar de forma mais inteligente.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 2 (terça)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Toda profissão tem uma parte burocrática que ninguém gosta. Mas eu nunca vi uma proporção tão absurda quanto na advocacia. O advogado passa mais tempo pesquisando em portal de tribunal, copiando ementa e formatando documento do que pensando na estratégia do caso que ele vai defender.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 2 (terça)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Uma advogada me disse uma vez: "Bianca, eu passo o domingo a noite com o notebook no colo procurando jurisprudência porque durante a semana não sobrou uma hora sequer pra isso." Ela tinha três filhos pequenos. Ela não queria trabalhar no domingo. Mas o prazo não perguntou se ela podia.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 3 (quarta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Advogado que trabalha sozinho faz o trabalho de quatro pessoas ao mesmo tempo. Atende cliente, pesquisa jurisprudência, redige petição, revisa peça, cuida do financeiro. E ainda precisa captar novos clientes pra manter o escritório aberto. Ninguém fala sobre o quanto isso desgasta uma pessoa.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 3 (quarta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Quando eu trabalhava com marketing jurídico, percebi uma coisa que me incomodou: os advogados mais competentes eram, muitas vezes, os mais sobrecarregados. Porque aceitavam os casos mais difíceis, se dedicavam de verdade a cada peça. E o trabalho operacional comia o dia inteiro deles.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 4 (quinta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">A coisa mais frustrante da advocacia, pelo que eu percebo ouvindo advogados, não é perder um caso. É saber que você podia ter feito uma peça melhor se tivesse tido mais tempo pra pesquisar, fundamentar e revisar com calma. Perder por falta de tempo é diferente de perder por falta de argumento.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 4 (quinta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Eu vejo advogados postando conteúdo, gravando vídeo, tentando construir autoridade nas redes. Admiro muito. Mas sei que, por trás, a maioria está fazendo isso às onze da noite depois de um dia inteiro redigindo petição e atendendo cliente. A conta do tempo não fecha. Algo sempre fica pra trás.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 5 (sexta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Uma petição bem fundamentada muda o rumo de um caso. Todo advogado sabe disso. Mas quantas vezes a petição sai apressada, com menos precedentes do que poderia ter, porque o prazo estava estourando e o dia não teve horas suficientes pra pesquisar direito? Isso acontece com frequência demais.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 5 (sexta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Estagiário que pesquisa jurisprudência bem e monta fichamento organizado é ouro no escritório de advocacia. Todo mundo sabe disso. Mas contratar um bom estagiário custa caro, treinar demora meses, e quando finalmente fica bom, passa na OAB e vai embora. É um ciclo que se repete há décadas.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 6 (sábado)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Outro dia li um levantamento dizendo que advogados autônomos gastam em média 60% do tempo de trabalho em tarefas que não exigem formação jurídica. Pesquisa em portal de tribunal, formatação de documento, conferência de prazo, cópia de ementa. Sessenta por cento do dia em trabalho mecânico. Me pareceu muito.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 6 (sábado)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Tem advogado que cobra menos do que deveria porque sabe que vai demorar pra entregar a petição. Aí cobra barato, precisa aceitar mais casos pra fechar as contas, demora mais ainda porque o volume aumentou. É um ciclo. E o problema original nunca foi o preço do honorário, foi o tempo de produção da peça.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 7 (domingo)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Fico pensando em como seria diferente se o advogado pudesse dedicar o dia inteiro só pra pensar na estratégia do caso. Sem ficar três horas em portal de tribunal, sem copiar e colar ementa pra planilha, sem formatar documento. Só pensar no caso, na tese, no argumento. Que diferença isso faria na qualidade das peças.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 7 (domingo)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Segunda de manhã, a caixa de e-mail do advogado já está lotada. Cliente cobrando retorno do caso, prazo processual vencendo na quarta, colega pedindo posição sobre audiência. E no meio disso tudo, precisa sentar e redigir uma petição com clareza e fundamentação. Eu acho isso honestamente difícil de sustentar toda semana.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <!-- SEMANA 2 -->
+        <h3 class="week-heading" id="semana2">Semana 2 — Nomeando o problema</h3>
+        <p class="week-subtitle">Dias 8-14 | Mistura de nível 1 e 2. Começar a nomear o problema.</p>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 8 (segunda)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">O esgotamento na advocacia virou quase piada nas redes, mas por trás de cada post irônico tem gente real dormindo mal, perdendo saúde, pensando em largar a profissão. E na maioria dos casos que eu conheço, a pessoa ama o direito de verdade. Só não aguenta mais a rotina operacional que consome o dia inteiro.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 8 (segunda)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Faz uma conta comigo. Se um advogado gasta em média três horas pesquisando jurisprudência pra cada petição, e faz umas quatro petições por semana, são doze horas semanais. No mês, quarenta e oito horas. Isso equivale a seis dias inteiros de trabalho. Só pesquisando em portal de tribunal. Seis dias.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 9 (terça)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Médico tem prontuário eletrônico que puxa histórico em segundos. Contador tem sistema que gera declaração de imposto automaticamente. Arquiteto tem software que calcula estrutura e gera planta. Advogado abre o site do tribunal e digita palavra por palavra no campo de busca. Em 2026. Tem algo errado nessa conta.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 9 (terça)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">A pesquisa manual de jurisprudência é daqueles trabalhos que a pessoa faz quase no piloto automático. Digita o termo, lê a ementa, descarta, digita de novo com outra combinação de palavras. Três horas depois, juntou meia dúzia de precedentes que talvez sirvam pra fundamentar. Eu observo esse processo e me pergunto se precisa ser assim.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 10 (quarta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Já parou pra pensar em quantos clientes um advogado deixa de atender por mês porque o tempo dele está todo comprometido com trabalho operacional? Geralmente não é que falte demanda. Falta capacidade de absorver mais casos sem comprometer a qualidade do que já está em andamento. O gargalo é tempo, não competência.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 10 (quarta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Conheço uma advogada que recusa caso bom porque sabe que não vai dar conta de entregar a petição no prazo com a qualidade que ela exige de si mesma. Ela tem a competência, tem a tese na cabeça, sabe exatamente o que fazer. Mas o gargalo é operacional: pesquisa, redação, revisão. Tudo isso leva tempo que ela não tem.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 11 (quinta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Quando o advogado entrega a petição com pressa, ele sabe. Sabe que podia ter encontrado um precedente mais forte, que a fundamentação podia ser mais robusta, que faltou revisar aquele trecho com mais cuidado. Mas o prazo não esperou. E a peça saiu do jeito que deu, não do jeito que ele queria. Isso incomoda.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 11 (quinta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Uma coisa que eu aprendi depois de anos trabalhando com advogados: eles não pedem ajuda facilmente. Acham que pedir ajuda é sinal de fraqueza, que tem que dar conta de tudo sozinhos. Aí acumulam prazo, acumulam caso, acumulam cansaço. E quando finalmente pedem, já estão no limite do esgotamento.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 12 (sexta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">A hora do advogado vale quanto? Pergunta séria. Se a hora dele vale R$ 200 e ele gasta quarenta e oito horas por mês em pesquisa manual de jurisprudência, são quase R$ 10.000 por mês em tempo usado pra fazer trabalho que não exige a cabeça de quem fez cinco anos de faculdade, pós-graduação e passou na OAB.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 12 (sexta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Percebo que muito advogado normaliza a sobrecarga do dia a dia. "Faz parte da profissão." Discordo. A profissão em si é nobre e intelectualmente rica. O que faz parte é um modelo de trabalho que não evoluiu nas últimas décadas enquanto todo o resto do mundo profissional mudou. O método é que está travado, não a profissão.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 13 (sábado)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Escritórios grandes tem equipe de pesquisa dedicada, estagiários treinados, paralegais. O advogado solo tem ele mesmo e o Google. Trabalha com a mesma complexidade jurídica, os mesmos prazos apertados, mas com uma fração dos recursos. E na maioria das vezes cobra menos pelo mesmo serviço. Isso faz sentido pra alguém?</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="1">
+          <div class="post-header">
+            <span class="post-day">Dia 13 (sábado)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="1">Nível 1</span>
+          </div>
+          <div class="post-text">Às vezes eu paro pra pensar sobre como o advogado dedica a carreira inteira a defender o tempo, o dinheiro e os direitos dos outros. Luta pra que o cliente tenha justiça, pra que prazos sejam cumpridos, pra que ninguém perca o que é seu por direito. E quem é que cuida do tempo e da saúde do advogado?</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 14 (domingo)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">O advogado que entrega rápido e bem fundamentado não ganha só mais dinheiro por caso. Ganha a confiança do cliente, que indica pra outros, que volta com novos casos. O gargalo da advocacia nunca foi conhecimento jurídico. Sempre foi velocidade de produção sem perder qualidade. Quem resolve isso muda de patamar.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 14 (domingo)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Conheço advogado que demora duas semanas pra entregar uma contestação simples. O cliente liga todo dia perguntando como está o caso. O advogado fica estressado com a cobrança e não consegue se concentrar na peça. Agora imagina se essa contestação ficasse pronta em dois dias. O cliente fica tranquilo, o advogado respira e abre espaço pro próximo caso.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <!-- SEMANA 3 -->
+        <h3 class="week-heading" id="semana3">Semana 3 — Abrindo a porta</h3>
+        <p class="week-subtitle">Dias 15-21 | Mistura de nível 2 e 3. Apresentar a categoria de solução.</p>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 15 (segunda)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Eu vejo profissionais de outras áreas usando ferramentas que cortaram o tempo de produção pela metade. Designer gerando layout com assistente visual, programador escrevendo código com IA, contador automatizando declaração. E o mundo jurídico parece que ainda está reunido decidindo se aceita ou não que a mudança chegou.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 15 (segunda)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Quero contar uma coisa que eu vi acontecer de perto. Uma pesquisa de jurisprudência que normalmente levaria umas três horas foi feita em oito minutos. Em oitenta e quatro tribunais brasileiros. Com os precedentes organizados por relevância e os artigos aplicáveis já separados. Eu não entendo muito de direito, mas entendi o tamanho do impacto disso.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 16 (terça)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Muita gente acha que IA jurídica é abrir o ChatGPT e jogar o caso lá pra ver o que sai. Spoiler: isso é receita pra citar jurisprudência que não existe, artigo revogado e fundamentação inventada. IA jurídica de verdade é outra coisa completamente diferente. Usa base de dados oficial de tribunais, não imaginação de modelo genérico.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 16 (terça)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Se você pudesse eliminar quarenta horas de trabalho repetitivo por mês do seu dia a dia profissional, o que faria com esse tempo? Atenderia mais clientes? Estudaria mais? Ficaria com a família? Essa pergunta vale pra qualquer profissional, mas pra advogado que trabalha sozinho a resposta tem potencial de mudar a rotina de verdade.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 17 (quarta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">IA jurídica séria funciona assim: você descreve o caso, ela pesquisa jurisprudência em tribunais reais usando API oficial, monta a fundamentação com base em artigos vigentes, e gera a petição num formato que qualquer advogado reconhece. Depois ainda passa por uma revisão automática de mais de trinta pontos antes de chegar na mão do advogado.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 17 (quarta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">O medo que advogado tem de usar IA é compreensível. "E se inventar jurisprudência que não existe?" Medo justo e legítimo. Por isso que IA genérica não serve pra trabalho jurídico sério. O que funciona são sistemas especializados que pesquisam em bases oficiais dos tribunais e sinalizam abertamente quando uma informação precisa de confirmação humana.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 18 (quinta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Vi um caso de teste em IA jurídica: locação residencial, prescrição trienal, ação de cobrança de aluguel no TJSP. A ferramenta gerou a ficha estruturada do caso, o parecer estratégico com probabilidade de êxito, o dossiê com legislação aplicável, precedentes do STJ e TJSP, e a contestação completa em formato CPC. O advogado revisou, ajustou dois parágrafos e pronto.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 18 (quinta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">O advogado que consegue entregar uma petição mais fundamentada, com mais precedentes relevantes e melhor estruturada, em menos tempo do que a concorrência, cobra mais e perde menos caso. É matemática. A questão que fica é: como chegar nesse nível de produtividade sem precisar contratar três estagiários e um paralegal?</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 19 (sexta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Uma coisa que me surpreendeu quando vi IA jurídica funcionando: além da petição, ela também gera um relatório pro cliente final. Em linguagem acessível, sem juridiquês. Explica o que está acontecendo no caso, qual a estratégia escolhida, qual a probabilidade de sucesso, quais os próximos passos. O cliente lê, entende, e para de ligar pedindo tradução.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 19 (sexta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Vou ser honesta: IA jurídica não faz tudo. Não busca por nome de parte porque a API dos tribunais não permite. Datas de jurisprudência precisam de confirmação humana antes de protocolar. E nunca, em hipótese nenhuma, substitui o julgamento do advogado na revisão final. Mas o que ela faz de verdade, faz em minutos o que normalmente leva horas.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 20 (sábado)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">O medo de IA no direito costuma ser um de três: "vai inventar coisa", "vai me substituir", "meu cliente não vai aceitar". Os três medos são válidos e merecem resposta séria. Sistemas que pesquisam em base oficial não inventam. Ferramenta que auxilia não substitui. E cliente que recebe petição mais rápida e bem fundamentada não pergunta como foi feita.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 20 (sábado)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">A diferença entre IA genérica e IA jurídica especializada é parecida com a diferença entre um clínico geral e um cardiologista. A genérica sabe um pouco de tudo e arrisca em tudo. A especializada só faz direito, pesquisa em tribunal de verdade, e revisa a própria entrega antes de passar pro advogado. São coisas completamente diferentes na prática.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 21 (domingo)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Conversei com advogados que trabalham em áreas diferentes: cível, trabalhista, previdenciário, consumidor. Todos tem a mesma queixa. Pesquisa manual de jurisprudência consome o dia, redação de petição é repetitiva com variações mínimas entre casos, e revisão toma o tempo que sobrou. O padrão se repete independente da área de atuação.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 21 (domingo)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Uma petição que levaria um dia inteiro de trabalho: pesquisa de precedentes, fundamentação legal, redação da peça, revisão dos pontos, sendo feita em menos de uma hora, com jurisprudência real de tribunais brasileiros. O advogado revisa, ajusta o que só ele sabe do caso, e protocola. Esse é o fluxo que já existe hoje.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <!-- SEMANA 4 -->
+        <h3 class="week-heading" id="semana4">Semana 4 — Mostrando o caminho</h3>
+        <p class="week-subtitle">Dias 22-28 | Níveis 3, 4 e 5. Mostrar o produto e convidar.</p>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 22 (segunda)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Esses dias me perguntaram como funciona a revisão automática de uma petição feita por IA. Funciona assim: o sistema verifica trinta e dois pontos antes de entregar: citação correta de artigos, coerência entre pedidos e fundamentação, formato CPC, adequação processual, prazos. Se algo falha, sinaliza. O advogado decide o que corrigir.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 22 (segunda)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">Eu venho falando sobre rotina de advogado, tempo perdido em pesquisa, e como IA jurídica funciona de verdade. Agora quero ser mais direta. A Avantis criou um produto chamado Authus. São doze agentes de IA especializados em direito brasileiro. Pesquisam, montam tese, redigem petição e revisam tudo antes de entregar pro advogado.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 23 (terça)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">O Authus pesquisa jurisprudência em oitenta e quatro tribunais brasileiros, monta dossiê legislativo com artigos aplicáveis, gera parecer estratégico com probabilidade de êxito, redige petição em formato CPC e passa por revisão automática de trinta e dois pontos. O advogado recebe e revisa com o conhecimento que só ele tem do caso. A tese continua sendo dele.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 23 (terça)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Eu sei que quando alguém começa a falar de produto, a tendência natural é desconfiar. Então prefiro deixar claro o que a ferramenta que a gente desenvolveu não faz: não busca por nome de parte, não garante que toda data de jurisprudência está correta sem conferência humana, e não substitui o advogado. Quem diz que IA substitui advogado está mentindo.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 24 (quarta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">Uma advogada que viu o Authus funcionando ao vivo resumiu numa frase que me fez rir: "Isso é o estagiário que nunca pede férias, não erra número de artigo, e entrega na hora que eu preciso." Achei engraçado. Mas pensando bem, é mais ou menos por aí que funciona na prática. Com a diferença de que o advogado sempre revisa tudo.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 24 (quarta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">A gente testou a ferramenta com um caso fictício de cobrança de aluguel: prescrição trienal, Tribunal de Justiça de São Paulo. Gerou oito artefatos completos: desde a ficha estruturada do caso até a contestação pronta e o relatório pro cliente em linguagem acessível. A revisão automática de qualidade deu vinte e oito de trinta e dois pontos. As limitações estão documentadas.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 25 (quinta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">O Authus começa em R$ 197 por mês. Pra ter uma referência de proporção: isso é menos do que a maioria dos advogados cobra por uma única petição simples. Se a ferramenta economiza quarenta horas por mês em pesquisa e redação, o investimento se paga no primeiro caso do mês. O resto é tempo que volta pro advogado.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 25 (quinta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Pergunta que eu mesma faria se fosse advogada: "O juiz sabe que a petição foi feita com ajuda de IA?" O juiz lê a petição. Se está bem fundamentada, com precedentes reais e verificáveis, artigos corretos e formato adequado, ele julga pelo mérito da peça. Quem assina e assume responsabilidade é o advogado. A ferramenta que ele usou pra chegar lá é escolha profissional dele.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 26 (sexta)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">O Authus gera automaticamente um relatório pro cliente do advogado. Em linguagem que gente normal entende, sem nenhum juridiquês. Explica o que está acontecendo no caso, qual a estratégia do advogado, qual a probabilidade de sucesso, quais os próximos passos concretos. O cliente lê sozinho, entende o cenário, e para de ligar todo dia perguntando como está o processo.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="5">
+          <div class="post-header">
+            <span class="post-day">Dia 26 (sexta)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="5">Nível 5</span>
+          </div>
+          <div class="post-text">Se você é advogado e ficou com curiosidade sobre o que eu venho falando nas últimas semanas sobre IA jurídica, deixei um link na bio do perfil. É a página do Authus. Dá pra ver exatamente o que a ferramenta faz, como funciona na prática e quanto custa cada plano. Sem compromisso nenhum. Sem formulário. Só informação pra você avaliar.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 27 (sábado)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">Três planos do Authus, pensados pra realidades diferentes de escritório. O Essencial é pra quem atua em duas áreas e quer pesquisa, parecer e relatório ao cliente. O Completo inclui geração de petição e revisão automática de trinta e dois pontos. O Escritório é pra quem tem mais de um advogado na equipe. Cada um escolhe o que faz sentido pro momento.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="5">
+          <div class="post-header">
+            <span class="post-day">Dia 27 (sábado)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="5">Nível 5</span>
+          </div>
+          <div class="post-text">Duas semanas atrás eu comecei falando sobre a rotina do advogado que trabalha sozinho. Sobre o tempo perdido em pesquisa manual. Sobre petição que sai corrida por falta de prazo. Sobre estagiário bom que custa caro e vai embora. Tudo isso tem solução hoje. Se quiser ver funcionando com um caso da sua área, me manda mensagem. Sem pressão, sem pitch.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 28 (domingo)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Uma reflexão pra encerrar a semana: o advogado que adotar ferramentas especializadas de IA jurídica agora vai ter uma vantagem competitiva significativa daqui a um ou dois anos. Não porque a ferramenta faz mágica. Mas porque enquanto a concorrência gasta o dia em pesquisa manual, ele está pensando na estratégia do caso. E estratégia ganha causa.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="5">
+          <div class="post-header">
+            <span class="post-day">Dia 28 (domingo)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="5">Nível 5</span>
+          </div>
+          <div class="post-text">Link na bio. Se fez sentido o que eu compartilhei durante esse mês, dá uma olhada na página e vê se encaixa na sua realidade. Se não fez sentido, tudo bem também. Cada profissional sabe do seu momento. Eu vou continuar falando sobre isso nos próximos meses porque acredito de verdade que muda a rotina de quem advoga.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <!-- DIAS FINAIS -->
+        <h3 class="week-heading" id="diasfinais">Dias finais — Consolidação</h3>
+        <p class="week-subtitle">Dias 29-30 | Reforço e encerramento do ciclo.</p>
+
+        <div class="post-card" data-level="2">
+          <div class="post-header">
+            <span class="post-day">Dia 29 (segunda)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="2">Nível 2</span>
+          </div>
+          <div class="post-text">Vou repetir porque acho que vale a reflexão: o problema do advogado solo raramente é falta de competência jurídica. É falta de tempo pra aplicar essa competência com a qualidade que ele sabe que é capaz de entregar. E tempo é o único recurso profissional que não volta. Quanto do seu tempo semanal vai pra trabalho que uma ferramenta poderia fazer?</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="4">
+          <div class="post-header">
+            <span class="post-day">Dia 29 (segunda)</span>
+            <span class="post-shift">Noite</span>
+            <span class="post-badge" data-level="4">Nível 4</span>
+          </div>
+          <div class="post-text">O Authus foi criado pela Avantis pensando especificamente no advogado que trabalha com volume processual. Cível, trabalhista, previdenciário, consumidor. Quem pega quatro ou cinco casos novos por semana e não tem uma equipe grande pra dar conta da produção. É pra esse profissional. Se você se reconhece nesse perfil, vale pelo menos conhecer.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="3">
+          <div class="post-header">
+            <span class="post-day">Dia 30 (terça)</span>
+            <span class="post-shift">Manhã</span>
+            <span class="post-badge" data-level="3">Nível 3</span>
+          </div>
+          <div class="post-text">Daqui a um ou dois anos, IA jurídica especializada vai ser tão comum nos escritórios quanto prontuário eletrônico é pra médico hoje. Quem adotar agora vai chegar lá na frente com meses de experiência de uso, fluxo de trabalho otimizado e clientes já acostumados a receber rápido. Quem esperar vai ter que correr atrás com todo mundo junto.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="post-card" data-level="5">
+          <div class="post-header">
+            <span class="post-day">Dia 30 (terça)</span>
+            <span class="post-shift">Noite — Encerramento</span>
+            <span class="post-badge" data-level="5">Nível 5</span>
+          </div>
+          <div class="post-text">Mês que vem eu trago mais conteúdo sobre isso. Mas se você acompanhou até aqui e ficou com aquela curiosidade de ver na prática, o link está na bio. Ou me manda uma mensagem direta. Eu mostro a ferramenta funcionando ao vivo, com um caso da sua área de atuação. Sem custo, sem compromisso nenhum. Só pra você avaliar se faz sentido pra sua realidade.</div>
+          <button class="post-copy-btn" onclick="copyPost(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ====== GUIA DE TOM ====== -->
+    <section class="section" id="tom">
+      <div class="container">
+        <p class="section-label">Guia de tom</p>
+        <h2 class="section-title">Quem é a Bianca no Threads</h2>
+        <p class="premise">A Bianca escreve como alguém que observa, reflete e opina. Ela não é professora (não ensina em topicos numerados), não é coach (não motiva com frases de efeito), não é vendedora (não empurra produto). Ela é uma estrategista que pensa em voz alta.</p>
+
+        <div class="tom-grid">
+          <div class="tom-card tom-card--do">
+            <h4>Faca</h4>
+            <ul>
+              <li>Escrever em primeira pessoa ("eu vi", "eu penso", "me contaram")</li>
+              <li>Contar microhistorias: uma advogada específica, uma situacao que presenciou</li>
+              <li>Ter opiniao: "eu acho que...", "isso me incomoda", "faz sentido pra mim"</li>
+              <li>Variar o tamanho das frases. Algumas curtas. Outras mais longas, com virgulas.</li>
+              <li>Usar ponto final no ultimo paragrafo (sem reticencias)</li>
+              <li>Parecer que o post surgiu de uma observação do dia, não de um calendário editorial</li>
+            </ul>
+          </div>
+          <div class="tom-card tom-card--avoid">
+            <h4>Evite</h4>
+            <ul>
+              <li>Listas numeradas dentro do post</li>
+              <li>Perguntas retóricas em sequência</li>
+              <li>"Vou te contar um segredo", "a verdade é que", "o que ninguém te fala"</li>
+              <li>Padrão "Não é X. É Y." grita conteúdo fabricado</li>
+              <li>Hashtags e emojis decorativos</li>
+              <li>Expressões de IA: "é importante ressaltar", "no cenário atual", "cada vez mais"</li>
+              <li>Call-to-action agressivo nos níveis 1-3</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem;">Vocabulário</h3>
+        <table class="vocab-table">
+          <thead>
+            <tr><th>Use</th><th>Evite</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ferramenta, sistema</td><td>solução, plataforma inovadora</td></tr>
+            <tr><td>pesquisa, busca</td><td>mineracao de dados</td></tr>
+            <tr><td>advogado, escritório</td><td>operador do direito</td></tr>
+            <tr><td>tempo, horas</td><td>recurso temporal</td></tr>
+            <tr><td>petição, peça</td><td>output, deliverable</td></tr>
+            <tr><td>funciona, faz</td><td>performa, executa, opera</td></tr>
+            <tr><td>rápido, em minutos</td><td>com agilidade exponencial</td></tr>
+            <tr><td>revisa, confere</td><td>realiza checagem automatizada</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem;">Tom por nível</h3>
+        <table class="tom-level-table">
+          <thead>
+            <tr><th>Nível</th><th>Tom</th><th>Como soa</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Observadora, empática</td><td>"Eu vejo isso acontecer e me marca."</td></tr>
+            <tr><td>2</td><td>Provocadora suave, calculista</td><td>"Faz a conta comigo."</td></tr>
+            <tr><td>3</td><td>Curiosa, demonstrativa</td><td>"Vi uma coisa e quero compartilhar."</td></tr>
+            <tr><td>4</td><td>Direta, transparente</td><td>"Vou ser mais direta agora."</td></tr>
+            <tr><td>5</td><td>Disponivel, sem pressão</td><td>"Se fez sentido, ta aqui."</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ====== METRICAS ====== -->
+    <section class="section" id="métricas">
+      <div class="container">
+        <p class="section-label">Métricas de acompanhamento</p>
+        <h2 class="section-title">O que observar a cada semana</h2>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <h4>Semana 1 — Linha de base</h4>
+            <table>
+              <thead><tr><th>Métrica</th><th>Meta</th></tr></thead>
+              <tbody>
+                <tr><td>Impressoes por post</td><td>Registrar baseline</td></tr>
+                <tr><td>Curtidas</td><td>10-20 por post</td></tr>
+                <tr><td>Comentarios</td><td>2-5 por post</td></tr>
+                <tr><td>Novos seguidores</td><td>+30-50 na semana</td></tr>
+                <tr><td>Reposts</td><td>1-3 por semana</td></tr>
+              </tbody>
+            </table>
+            <div class="metric-signal">
+              <strong>Sinal de que funciona:</strong> advogados comentando com experiência própria ("comigo acontece isso", "exatamente").
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <h4>Semana 2 — Engajamento qualificado</h4>
+            <table>
+              <thead><tr><th>Métrica</th><th>Meta</th></tr></thead>
+              <tbody>
+                <tr><td>Comentarios com dor</td><td>3-5 por semana</td></tr>
+                <tr><td>DMs recebidas</td><td>2-3 na semana</td></tr>
+                <tr><td>Perfil de quem interage</td><td>60%+ advogados</td></tr>
+                <tr><td>Novos seguidores</td><td>+50-80 na semana</td></tr>
+              </tbody>
+            </table>
+            <div class="metric-signal">
+              <strong>Sinal de que funciona:</strong> DMs de advogados perguntando "como assim IA jurídica?" ou "onde eu vejo isso?"
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <h4>Semana 3 — Educação e curiosidade</h4>
+            <table>
+              <thead><tr><th>Métrica</th><th>Meta</th></tr></thead>
+              <tbody>
+                <tr><td>Saves</td><td>3-5 por post educativo</td></tr>
+                <tr><td>Comentarios com perguntas</td><td>5-10 na semana</td></tr>
+                <tr><td>Cliques no perfil</td><td>Monitorar tendência</td></tr>
+                <tr><td>DMs com interesse</td><td>5-8 na semana</td></tr>
+              </tbody>
+            </table>
+            <div class="metric-signal">
+              <strong>Sinal de que funciona:</strong> perguntas especificas sobre IA jurídica, pedidos de exemplo.
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <h4>Semana 4 — Conversao</h4>
+            <table>
+              <thead><tr><th>Métrica</th><th>Meta</th></tr></thead>
+              <tbody>
+                <tr><td>Cliques na landing page</td><td>30-50 cliques</td></tr>
+                <tr><td>DMs pedindo demo</td><td>5-10</td></tr>
+                <tr><td>Reunioes agendadas</td><td>3-5</td></tr>
+                <tr><td>WhatsApp recebidos</td><td>3-5</td></tr>
+              </tbody>
+            </table>
+            <div class="metric-signal">
+              <strong>Sinal de que funciona:</strong> advogados mencionando posts específicos ("vi aquele post sobre pesquisa em 8 minutos").
+            </div>
+          </div>
+        </div>
+
+        <div class="month-metrics">
+          <h4>Métricas gerais do mês</h4>
+          <table>
+            <thead><tr><th>Indicador</th><th>Meta</th><th>Como medir</th></tr></thead>
+            <tbody>
+              <tr><td>Seguidores novos (total)</td><td>+150-250</td><td>Diferenca dia 1 vs dia 30</td></tr>
+              <tr><td>Cliques na landing page</td><td>30-50</td><td>UTM ou analytics do link.bio</td></tr>
+              <tr><td>Reunioes agendadas</td><td>3-5</td><td>Controle manual</td></tr>
+              <tr><td>Taxa de engajamento média</td><td>5-8%</td><td>(curtidas + comentarios) / impressoes</td></tr>
+              <tr><td>Posts com mais de 5 comentarios</td><td>10+ dos 60</td><td>Contagem manual</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="adjustments-box">
+          <h4>Ajustes em tempo real</h4>
+          <ul>
+            <li>Se semana 1 tiver engajamento abaixo de 10 curtidas por post: aumentar posts sobre rotina pessoal da Bianca (gerar identificação antes de falar de advogados)</li>
+            <li>Se semana 2-3 não gerar DMs: incluir CTA suave ("me conta nos comentarios se acontece com você também")</li>
+            <li>Se semana 4 não gerar cliques: testar post com screenshot do output do Authus (petição real, com dados ficticios) como prova visual</li>
+            <li>Se um post específico viralizar (3x o engajamento medio): fazer post sequencia no dia seguinte aprofundando o tema</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Estratégia criada em 20/07/2026 para @biancafigueiredosm</p>
+      <p>Produto: Authus (Avantis) | 30 dias, 60 posts, 2 por dia</p>
+    </div>
+  </footer>
+
+  <script>
+    // Copy post text to clipboard
+    function copyPost(btn) {
+      const postText = btn.parentElement.querySelector('.post-text').textContent.trim();
+      navigator.clipboard.writeText(postText).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Copiado';
+        showToast();
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copiar';
+        }, 2000);
+      });
+    }
+
+    // Toast notification
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    // Scroll to week
+    function scrollToWeek(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.week-nav-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    // Back to top visibility
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('backTop');
+      if (window.scrollY > 600) {
+        btn.classList.add('visible');
+      } else {
+        btn.classList.remove('visible');
+      }
+    });
+  </script>
+</body>
+</html>
